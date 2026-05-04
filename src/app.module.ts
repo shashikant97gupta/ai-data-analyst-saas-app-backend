@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -16,8 +15,23 @@ import { QueueModule } from './queue/queue.module';
 import { EventsModule } from './events/events.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, UsersModule, OrganizationsModule, MembershipModule, DatasetsModule, FilesModule, WorkflowsModule, ExecutionModule, ReportsModule, AiModule, QueueModule, EventsModule],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    PrismaModule,
+    AuthModule,
+    UsersModule,
+    OrganizationsModule,
+    MembershipModule,
+    DatasetsModule,
+    FilesModule,
+    WorkflowsModule,
+    ExecutionModule,
+    ReportsModule,
+    AiModule,
+    QueueModule,
+    EventsModule,
+  ],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}

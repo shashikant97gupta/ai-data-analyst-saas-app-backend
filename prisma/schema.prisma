@@ -4,10 +4,99 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+ id        String   @id @default(uuid())
+ email     String   @unique
+ password  String
+ createdAt DateTime @default(now())
+
+ memberships Membership[]
+}
+
+model Organization {
+ id        String   @id @default(uuid())
+ name      String
+ ownerId   String
+ createdAt DateTime @default(now())
+
+ memberships Membership[]
+ datasets    Dataset[]
+}
+
+model Membership {
+ id              String @id @default(uuid())
+ userId          String
+ organizationId  String
+ role            String
+
+ user         User         @relation(fields: [userId], references: [id])
+ organization Organization @relation(fields: [organizationId], references: [id])
+}
+
+model Dataset {
+ id             String   @id @default(uuid())
+ name           String
+ organizationId String
+ createdAt      DateTime @default(now())
+
+ organization Organization @relation(fields: [organizationId], references: [id])
+ files        File[]
+ executions   Execution[]
+}
+
+model File {
+ id        String   @id @default(uuid())
+ datasetId String
+ path      String
+ createdAt DateTime @default(now())
+
+ dataset Dataset @relation(fields: [datasetId], references: [id])
+}
+
+model Workflow {
+ id        String   @id @default(uuid())
+ name      String
+ createdAt DateTime @default(now())
+
+ executions Execution[]
+}
+
+model Execution {
+ id         String   @id @default(uuid())
+ datasetId  String
+ workflowId String
+ status     String
+ createdAt  DateTime @default(now())
+
+ dataset  Dataset  @relation(fields: [datasetId], references: [id])
+ workflow Workflow @relation(fields: [workflowId], references: [id])
+
+ agentResults AgentResult[]
+ reports      Report[] 
+}
+
+model AgentResult {
+ id          String @id @default(uuid())
+ executionId String
+ agentName   String
+ result      Json
+
+ execution Execution @relation(fields: [executionId], references: [id])
+}
+
+model Report {
+ id          String   @id @default(uuid())
+ executionId String
+ content     Json
+ createdAt   DateTime @default(now())
+
+ execution Execution @relation(fields: [executionId], references: [id])
 }
